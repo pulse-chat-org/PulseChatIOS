@@ -54,8 +54,7 @@ struct RegisterView: View {
                     TextField(AppText.Account.lastName, text: $form.lastName)
                         .textContentType(.familyName)
                     if didSubmit && form.makeRegistrationRequest() == nil {
-                        Text(AppText.Register.requiredFields)
-                            .font(.footnote)
+                        InlineErrorView(message: AppText.Register.requiredFields)
                     }
                     Button(action: submitRegistration) {
                         Text(AppText.Register.submitAction)
@@ -66,17 +65,13 @@ struct RegisterView: View {
                     .controlSize(.large)
                     if viewModel.isRegistering { ProgressView() }
                     if let error = viewModel.errorMessage {
-                        Text(error)
-                            .font(.footnote)
+                        InlineErrorView(message: error)
                     }
                 }
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .disabled(registrationTask != nil)
-                .scrollContentBackground(.hidden)
-                .background(Color(.appBackground))
-                .foregroundStyle(.primary)
-                .tint(Color(.brandPrimary))
+                .appScreen()
             }
         }
         .navigationTitle(accountCreated ? AppText.Register.successTitle : AppText.Register.title)

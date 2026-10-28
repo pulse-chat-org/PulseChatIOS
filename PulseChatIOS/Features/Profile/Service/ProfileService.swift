@@ -13,19 +13,13 @@ struct ProfileService {
     func fetchCurrentProfile(
         idToken: String
     ) async throws -> ProfileResponseDTO {
-        let url = baseURL.appending(path: APIEndpoints.Users.me)
-        var request = URLRequest(url: url)
-        request.httpMethod = HTTPMethod.get.rawValue
-        request.setValue(
-            "\(HTTPAuthorizationScheme.bearer) \(idToken)",
-            forHTTPHeaderField: HTTPHeader.authorization
+        let request = client.makeRequest(
+            baseURL: baseURL,
+            path: APIEndpoints.Users.me,
+            method: .get,
+            idToken: idToken
         )
-
-        let data = try await client.send(request)
-        return try JSONDecoder().decode(
-            ProfileResponseDTO.self,
-            from: data
-        )
+        return try await client.sendJSON(request, as: ProfileResponseDTO.self)
     }
     
     func updateCurrentProfile(
@@ -68,41 +62,28 @@ struct ProfileService {
         multipart: MultipartFormData,
         idToken: String
     ) async throws -> ProfileResponseDTO {
-        let url = baseURL.appending(path: APIEndpoints.Users.me)
-        var request = URLRequest(url: url)
-        request.httpMethod = HTTPMethod.patch.rawValue
-        request.setValue(
-            multipart.contentType,
-            forHTTPHeaderField: HTTPHeader.contentType
+        let request = client.makeRequest(
+            baseURL: baseURL,
+            path: APIEndpoints.Users.me,
+            method: .patch,
+            idToken: idToken,
+            contentType: multipart.contentType,
+            body: multipart.body
         )
-        request.setValue(
-            "\(HTTPAuthorizationScheme.bearer) \(idToken)",
-            forHTTPHeaderField: HTTPHeader.authorization
-        )
-        request.httpBody = multipart.body
-
-        let data = try await client.send(request)
-        return try JSONDecoder().decode(ProfileResponseDTO.self, from: data)
+        return try await client.sendJSON(request, as: ProfileResponseDTO.self)
     }
     
     func fetchPublicProfile(
         userID: String,
         idToken: String
     ) async throws -> PublicUserProfileResponseDTO {
-        let url = baseURL.appending(
-            path: APIEndpoints.Users.publicProfile(userID: userID)
+        let request = client.makeRequest(
+            baseURL: baseURL,
+            path: APIEndpoints.Users.publicProfile(userID: userID),
+            method: .get,
+            idToken: idToken
         )
-        var request = URLRequest(url: url)
-        request.httpMethod = HTTPMethod.get.rawValue
-        request.setValue(
-            "\(HTTPAuthorizationScheme.bearer) \(idToken)",
-            forHTTPHeaderField: HTTPHeader.authorization
-        )
+        return try await client.sendJSON(request, as: PublicUserProfileResponseDTO.self)
 
-        let data = try await client.send(request)
-        return try JSONDecoder().decode(
-            PublicUserProfileResponseDTO.self,
-            from: data
-        )
     }
 }

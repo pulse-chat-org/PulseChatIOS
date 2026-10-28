@@ -38,13 +38,10 @@ struct ProfileEditView: View {
                 .textContentType(.telephoneNumber)
                 .keyboardType(.phonePad)
             if saveTask != nil { ProgressView() }
-            if let errorMessage { Text(errorMessage).font(.footnote) }
+            if let errorMessage { InlineErrorView(message: errorMessage) }
         }
         .disabled(saveTask != nil)
-        .scrollContentBackground(.hidden)
-        .background(Color(.appBackground))
-        .foregroundStyle(.primary)
-        .tint(Color(.brandPrimary))
+        .appScreen()
         .navigationTitle(AppText.Profile.editAction)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

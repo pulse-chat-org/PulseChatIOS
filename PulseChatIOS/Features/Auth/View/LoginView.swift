@@ -91,8 +91,7 @@ struct LoginView: View {
                     focusedField = .password
                 }
             if didSubmitUsername && !isUsernameValid {
-                Text(AppText.Login.usernameRequired)
-                    .font(.footnote)
+                InlineErrorView(message: AppText.Login.usernameRequired)
             }
             
             SecureField(AppText.Account.password, text: $password)
@@ -103,8 +102,7 @@ struct LoginView: View {
                     submitLoginForm()
                 }
             if didSubmitPassword && !isPasswordValid {
-                Text(AppText.Login.passwordRequired)
-                    .font(.footnote)
+                InlineErrorView(message: AppText.Login.passwordRequired)
             }
             
             Button {
@@ -125,15 +123,11 @@ struct LoginView: View {
             }
 
             if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .font(.footnote)
+                InlineErrorView(message: errorMessage)
             }
         }
         .disabled(viewModel.isSubmitting)
-        .scrollContentBackground(.hidden)
-        .background(Color(.appBackground))
-        .foregroundStyle(.primary)
-        .tint(Color(.brandPrimary))
+        .appScreen()
         .navigationTitle(AppText.Login.title)
         .onDisappear {
             loginTask?.cancel()

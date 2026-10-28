@@ -7,7 +7,6 @@
 import SwiftUI
 
 struct WelcomeView: View {
-    let appName = "Pulse Chat"
     @Environment(AppSession.self) private var session
 
     var body: some View {
@@ -22,7 +21,7 @@ struct WelcomeView: View {
                 )
                 .accessibilityHidden(true)
 
-            Text(appName)
+            Text(AppText.Brand.appName)
                 .font(.largeTitle)
                 .fontWeight(.bold)
                 .multilineTextAlignment(.center)

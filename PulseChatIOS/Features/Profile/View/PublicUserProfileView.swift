@@ -23,7 +23,7 @@ struct PublicUserProfileView: View {
         Form {
             if let profile = viewModel.profile {
                 Section {
-                    ProfileAvatarView(urlString: profile.avatarUrl)
+                    AvatarView(urlString: profile.avatarUrl)
                         .frame(maxWidth: .infinity)
                     LabeledContent(AppText.Account.username, value: profile.username)
                     if let firstName = profile.firstName {
@@ -56,18 +56,15 @@ struct PublicUserProfileView: View {
                 ?? viewModel.relationshipError
                 ?? viewModel.deleteError {
                 Section {
-                    Text(error).foregroundStyle(.secondary)
-                    Button(AppText.PublicProfile.retry) {
+                    InlineErrorView(message: error)
+                    Button(AppText.Actions.retry) {
                         Task { await viewModel.loadPublicProfile() }
                     }
                     .disabled(viewModel.isLoading || deleteTask != nil)
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color(.appBackground))
-        .foregroundStyle(.primary)
-        .tint(Color(.brandPrimary))
+        .appScreen()
         .navigationTitle(AppText.PublicProfile.title)
         .confirmationDialog(
             AppText.PublicProfile.removeContactTitle,

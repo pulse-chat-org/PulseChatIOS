@@ -17,8 +17,8 @@ struct AppRootView: View {
                     .id(user.id)
             case .failed:
                 VStack {
-                    Text(AppText.Session.restoreFailed)
-                    Button(AppText.Session.retry) { restoreID = UUID() }
+                    InlineErrorView(message: AppText.Session.restoreFailed)
+                    Button(AppText.Actions.retry) { restoreID = UUID() }
                 }
             }
         }

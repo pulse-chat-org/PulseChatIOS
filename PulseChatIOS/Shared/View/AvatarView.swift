@@ -1,15 +1,17 @@
 import SwiftUI
 import Foundation
 
-struct ProfileAvatarView: View {
+struct AvatarView: View {
     let urlString: String?
+    private let size: CGFloat
 
-    private var url: URL? {
-        urlString.flatMap { URL(string: $0) }
+    init(urlString: String?, size: CGFloat? = nil) {
+        self.urlString = urlString
+        self.size = size ?? AvatarLayout.profile
     }
 
     private var placeholder: some View {
-        Image(systemName: ProfileAvatarLayout.placeholderSymbol)
+        Image(systemName: AvatarLayout.placeholderSymbol)
             .resizable()
             .scaledToFit()
             .foregroundStyle(.secondary)
@@ -17,7 +19,7 @@ struct ProfileAvatarView: View {
 
     var body: some View {
         Group {
-            if let url {
+            if let url = urlString.flatMap({ URL(string: $0) }) {
                 AsyncImage(url: url) { phase in
                     if let image = phase.image {
                         image.resizable().scaledToFill()
@@ -31,7 +33,7 @@ struct ProfileAvatarView: View {
                 placeholder
             }
         }
-        .frame(width: ProfileAvatarLayout.size, height: ProfileAvatarLayout.size)
+        .frame(width: size, height: size)
         .clipShape(Circle())
         .accessibilityHidden(true)
     }

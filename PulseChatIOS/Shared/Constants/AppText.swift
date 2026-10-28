@@ -1,4 +1,8 @@
 enum AppText {
+    enum Brand {
+        static let appName = "Pulse Chat"
+    }
+    
     enum Account {
         static let username = "Username"
         static let email = "Email"
@@ -36,7 +40,6 @@ enum AppText {
 
     enum Session {
         static let restoreFailed = "Unable to restore your session."
-        static let retry = "Try again"
         static let signOut = "Log out on this device"
         static let signOutFailed = "Unable to log out. Please try again."
     }
@@ -47,7 +50,6 @@ enum AppText {
         static let personalSection = "Personal information"
         static let notProvided = "Not provided"
         static let loadFailed = "Unable to load your profile. Please try again."
-        static let retry = "Try again"
         static let editAction = "Edit profile"
         static let invalidFields = "One or more fields exceed the allowed length."
         static let saveFailed = "Unable to confirm changes. Reload your profile before retrying."
@@ -60,13 +62,13 @@ enum AppText {
     enum Actions {
         static let save = "Save"
         static let cancel = "Cancel"
+        static let retry = "Try again"
     }
     
     enum Contacts {
         static let title = "Contacts"
         static let emptyMessage = "No contacts yet."
         static let loadFailed = "Unable to load contacts. Please try again."
-        static let retry = "Try again"
         static let recommendationsTitle = "Add contacts"
         static let recommendationsEmpty = "No suggestions available."
         static let recommendationsLoadFailed =
@@ -79,7 +81,6 @@ enum AppText {
     enum PublicProfile {
         static let title = "Profile"
         static let loadFailed = "Unable to load this profile. Please try again."
-        static let retry = "Try again"
         static let relationshipLoadFailed = "Unable to check this contact relationship. Please reload this profile."
         static let removeContactAction = "Remove contact"
         static let removeContactTitle = "Remove this contact?"

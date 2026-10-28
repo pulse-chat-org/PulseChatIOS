@@ -4,8 +4,13 @@ struct ContactRecommendationsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ContactRecommendationsViewModel
     @State private var addTask: Task<Void, Never>?
+    private let onContactAdded: @MainActor () -> Void
 
-    init(requestExecutor: AuthenticatedRequestExecutor) {
+    init(
+        requestExecutor: AuthenticatedRequestExecutor,
+        onContactAdded: @escaping @MainActor () -> Void
+    ) {
+        self.onContactAdded = onContactAdded
         _viewModel = State(initialValue:
             ContactRecommendationsViewModel(requestExecutor: requestExecutor)
         )
@@ -32,19 +37,16 @@ struct ContactRecommendationsView: View {
             }
             if viewModel.isLoading { ProgressView() }
             if let error = viewModel.loadError ?? viewModel.addError {
-                Text(error).foregroundStyle(.secondary)
+                InlineErrorView(message: error)
             }
             if viewModel.loadError != nil {
-                Button(AppText.Contacts.retry) {
+                Button(AppText.Actions.retry) {
                     Task { await viewModel.loadRecommendations() }
                 }
                 .disabled(viewModel.isLoading || addTask != nil)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color(.appBackground))
-        .foregroundStyle(.primary)
-        .tint(Color(.brandPrimary))
+        .appScreen()
         .navigationTitle(AppText.Contacts.recommendationsTitle)
         .task { await viewModel.loadRecommendations() }
         .refreshable { await viewModel.loadRecommendations() }
@@ -57,6 +59,7 @@ struct ContactRecommendationsView: View {
             defer { addTask = nil }
             let added = await viewModel.addContact(userID: userID)
             guard !Task.isCancelled, added else { return }
+            onContactAdded()
             dismiss()
         }
     }

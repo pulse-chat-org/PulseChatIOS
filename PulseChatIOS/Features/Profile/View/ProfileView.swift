@@ -41,7 +41,7 @@ struct ProfileView: View {
         Form {
             if let user = viewModel.profile {
                 Section(AppText.Profile.accountSection) {
-                    ProfileAvatarView(urlString: user.avatarUrl)
+                    AvatarView(urlString: user.avatarUrl)
                         .frame(maxWidth: .infinity)
                     PhotosPicker(
                         selection: $selectedAvatarItem,
@@ -60,7 +60,7 @@ struct ProfileView: View {
                     if isImportingAvatar || viewModel.isUploadingAvatar {
                         ProgressView()
                     } else if let error = avatarSelectionError ?? viewModel.avatarUploadError {
-                        Text(error).font(.footnote)
+                        InlineErrorView(message: error)
                     }
                     LabeledContent(AppText.Account.username, value: user.username)
                     LabeledContent(AppText.Account.email, value: user.email)
@@ -89,7 +89,7 @@ struct ProfileView: View {
                 .disabled(session.isSigningOut)
                 if session.isSigningOut { ProgressView() }
                 if let error = session.signOutError {
-                    Text(error).font(.footnote)
+                    InlineErrorView(message: error)
                 }
             }
             if viewModel.isLoading {
@@ -97,18 +97,15 @@ struct ProfileView: View {
             }
             if let error = viewModel.loadError {
                 Section {
-                    Text(error).font(.footnote)
-                    Button(AppText.Profile.retry) {
+                    InlineErrorView(message: error)
+                    Button(AppText.Actions.retry) {
                         Task { await viewModel.loadCurrentProfile() }
                     }
                     .disabled(viewModel.isLoading)
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color(.appBackground))
-        .foregroundStyle(.primary)
-        .tint(Color(.brandPrimary))
+        .appScreen()
         .navigationTitle(AppText.Profile.title)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

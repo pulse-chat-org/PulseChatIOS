@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 struct ContactsView: View {
     @State private var viewModel: ContactsViewModel
@@ -41,25 +42,24 @@ struct ContactsView: View {
 
             if let error = viewModel.loadError {
                 Section {
-                    Text(error).foregroundStyle(.secondary)
-                    Button(AppText.Contacts.retry) {
+                    InlineErrorView(message: error)
+                    Button(AppText.Actions.retry) {
                         Task { await viewModel.loadFirstContactsPage() }
                     }
                     .disabled(viewModel.isLoading)
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color(.appBackground))
-        .foregroundStyle(.primary)
-        .tint(Color(.brandPrimary))
+        .appScreen()
         .navigationTitle(AppText.Contacts.title)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
                     ContactRecommendationsView(
-                        requestExecutor: session.authenticatedRequestExecutor
+                        requestExecutor: session.authenticatedRequestExecutor,
+                        onContactAdded: { reloadID = UUID() }
                     )
+
                 } label: {
                     Label(
                         AppText.Contacts.recommendationsTitle,
