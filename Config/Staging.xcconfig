@@ -1,0 +1,5 @@
+APP_ENVIRONMENT = staging
+APP_DISPLAY_NAME = Pulse Chat iOS Staging
+APP_BUNDLE_IDENTIFIER = com.pulsechat.ios.staging
+INFOPLIST_FILE = Config/AppInfo.plist
+API_BASE_URL = https:/$()/<staging-backend-host>

@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct PulseChatIOSApp: App {
+    @State private var session = AppSession()
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AppRootView()
+                .environment(session)
+                .tint(Color(.brandPrimary))
         }
     }
 }
