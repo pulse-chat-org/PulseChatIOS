@@ -20,34 +20,60 @@ struct ContactRecommendationsView: View {
         List {
             if viewModel.hasLoaded && viewModel.recommendations.isEmpty {
                 Text(AppText.Contacts.recommendationsEmpty)
+                    .foregroundStyle(Color(.textSecondary))
             }
             ForEach(viewModel.recommendations) { person in
-                HStack {
-                    Text(person.username)
-                    Spacer()
-                    if viewModel.addingUserID == person.userId {
-                        ProgressView()
-                    }
-                    Button(AppText.Contacts.addAction) {
+                HStack(spacing: AppLayout.medium) {
+                    PersonRowView(
+                        displayName: PersonNameFormatter.displayName(
+                            username: person.username,
+                            firstName: person.firstName,
+                            lastName: person.lastName
+                        ),
+                        username: person.username,
+                        avatarURL: person.avatarUrl
+                    )
+                    Button {
                         addContactAndDismiss(userID: person.userId)
+                    } label: {
+                        ActionLoadingLabel(
+                            isLoading: viewModel.addingUserID == person.userId,
+                            title: AppText.Contacts.addAction
+                        ) {
+                            Label(
+                                AppText.Contacts.addAction,
+                                systemImage: ContactActionSymbols.addContact
+                            )
+                            .labelStyle(.iconOnly)
+                        }
+                        .frame(
+                            minWidth: AppLayout.tapTarget,
+                            minHeight: AppLayout.tapTarget
+                        )
                     }
                     .buttonStyle(.borderless)
+                    .help(AppText.Contacts.addAction)
                     .disabled(viewModel.isLoading || addTask != nil)
                 }
+                .personListRow()
             }
-            if viewModel.isLoading { ProgressView() }
-            if let error = viewModel.loadError ?? viewModel.addError {
+            if !viewModel.hasLoaded && viewModel.loadError == nil {
+                SkeletonPersonListView(showsAction: true)
+            }
+            if let error = viewModel.addError {
                 InlineErrorView(message: error)
             }
-            if viewModel.loadError != nil {
-                Button(AppText.Actions.retry) {
-                    Task { await viewModel.loadRecommendations() }
-                }
-                .disabled(viewModel.isLoading || addTask != nil)
+            RetryActionView(
+                error: viewModel.loadError,
+                isDisabled: viewModel.isLoading || addTask != nil
+            ) {
+                await viewModel.loadRecommendations()
             }
         }
+        .listStyle(.plain)
         .appScreen()
         .navigationTitle(AppText.Contacts.recommendationsTitle)
+        .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.loadRecommendations() }
         .refreshable { await viewModel.loadRecommendations() }
         .onDisappear { addTask?.cancel() }

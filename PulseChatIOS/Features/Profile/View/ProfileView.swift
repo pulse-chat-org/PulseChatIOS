@@ -8,6 +8,7 @@ struct ProfileView: View {
     @State private var viewModel: ProfileViewModel
     @State private var isImportingAvatar = false
     @State private var avatarSelectionError: String?
+    @State private var isShowingSignOutConfirmation = false
 
     init(requestExecutor: AuthenticatedRequestExecutor) {
         _viewModel = State(
@@ -38,30 +39,47 @@ struct ProfileView: View {
     }
 
     var body: some View {
-        Form {
+        List {
             if let user = viewModel.profile {
+                Section {
+                    VStack(spacing: AppLayout.medium) {
+                        ProfileHeaderView(
+                            username: user.username,
+                            firstName: user.firstName,
+                            lastName: user.lastName,
+                            avatarURL: user.avatarUrl
+                        )
+                        PhotosPicker(
+                            selection: $selectedAvatarItem,
+                            matching: .images,
+                            preferredItemEncoding: .current
+                        ) {
+                            ActionLoadingLabel(
+                                isLoading: isImportingAvatar || viewModel.isUploadingAvatar,
+                                title: AppText.Profile.changeAvatar
+                            ) {
+                                Text(AppText.Profile.changeAvatar)
+                            }
+                        }
+                        .disabled(
+                            viewModel.isLoading
+                                || viewModel.isSaving
+                                || session.isSigningOut
+                                || isImportingAvatar
+                                || viewModel.isUploadingAvatar
+                        )
+                        .buttonStyle(SecondaryActionButtonStyle())
+                        .frame(maxWidth: AppLayout.formMaxWidth)
+                        if !isImportingAvatar && !viewModel.isUploadingAvatar {
+                            if let error = avatarSelectionError ?? viewModel.avatarUploadError {
+                                InlineErrorView(message: error)
+                            }
+                        }
+                    }
+                    .padding(.bottom, AppLayout.medium)
+                    .listRowSeparator(.hidden)
+                }
                 Section(AppText.Profile.accountSection) {
-                    AvatarView(urlString: user.avatarUrl)
-                        .frame(maxWidth: .infinity)
-                    PhotosPicker(
-                        selection: $selectedAvatarItem,
-                        matching: .images,
-                        preferredItemEncoding: .current
-                    ) {
-                        Text(AppText.Profile.changeAvatar)
-                    }
-                    .disabled(
-                        viewModel.isLoading
-                            || viewModel.isSaving
-                            || session.isSigningOut
-                            || isImportingAvatar
-                            || viewModel.isUploadingAvatar
-                    )
-                    if isImportingAvatar || viewModel.isUploadingAvatar {
-                        ProgressView()
-                    } else if let error = avatarSelectionError ?? viewModel.avatarUploadError {
-                        InlineErrorView(message: error)
-                    }
                     LabeledContent(AppText.Account.username, value: user.username)
                     LabeledContent(AppText.Account.email, value: user.email)
                 }
@@ -79,39 +97,61 @@ struct ProfileView: View {
                         value: user.phoneNumber ?? AppText.Profile.notProvided
                     )
                 }
+            } else if viewModel.loadError == nil {
+                ProfileSkeletonView()
             }
             Section {
                 Button(role: .destructive) {
-                    Task { await session.signOut() }
+                    isShowingSignOutConfirmation = true
                 } label: {
-                    Text(AppText.Session.signOut)
+                    ActionLoadingLabel(
+                        isLoading: session.isSigningOut,
+                        title: AppText.Session.signOut,
+                        spinnerTint: AppColors.danger
+                    ) {
+                        Text(AppText.Session.signOut)
+                    }
+                    .foregroundStyle(AppColors.danger)
                 }
+                .tint(AppColors.danger)
                 .disabled(session.isSigningOut)
-                if session.isSigningOut { ProgressView() }
                 if let error = session.signOutError {
                     InlineErrorView(message: error)
                 }
             }
-            if viewModel.isLoading {
-                ProgressView()
-            }
-            if let error = viewModel.loadError {
-                Section {
-                    InlineErrorView(message: error)
-                    Button(AppText.Actions.retry) {
-                        Task { await viewModel.loadCurrentProfile() }
-                    }
-                    .disabled(viewModel.isLoading)
+            Section {
+                RetryActionView(error: viewModel.loadError, isDisabled: viewModel.isLoading) {
+                    await viewModel.loadCurrentProfile()
                 }
             }
         }
+        .listStyle(.plain)
         .appScreen()
         .navigationTitle(AppText.Profile.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .alert(
+            AppText.Session.signOutTitle,
+            isPresented: $isShowingSignOutConfirmation
+        ) {
+            Button(AppText.Session.confirmSignOut, role: .destructive) {
+                Task { await session.signOut() }
+            }
+            Button(AppText.Actions.notNow, role: .cancel) {}
+        } message: {
+            Text(AppText.Session.signOutMessage)
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button(AppText.Profile.editAction) {
+                Button {
                     isEditingProfile = true
+                } label: {
+                    Label(
+                        AppText.Profile.editAction,
+                        systemImage: ProfileActionSymbols.edit
+                    )
+                    .labelStyle(.iconOnly)
                 }
+                .help(AppText.Profile.editAction)
                 .disabled(
                     viewModel.profile == nil
                         || viewModel.isLoading

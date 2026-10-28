@@ -34,7 +34,6 @@ final class PublicUserProfileViewModel {
         loadError = nil
         relationshipError = nil
         deleteError = nil
-        relationship = nil
         defer { isLoading = false }
 
         do {

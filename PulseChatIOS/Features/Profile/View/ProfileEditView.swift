@@ -29,28 +29,45 @@ struct ProfileEditView: View {
     }
 
     var body: some View {
-        Form {
-            TextField(AppText.Account.firstName, text: $form.firstName)
-                .textContentType(.givenName)
-            TextField(AppText.Account.lastName, text: $form.lastName)
-                .textContentType(.familyName)
-            TextField(AppText.Account.phoneNumber, text: $form.phoneNumber)
-                .textContentType(.telephoneNumber)
-                .keyboardType(.phonePad)
-            if saveTask != nil { ProgressView() }
-            if let errorMessage { InlineErrorView(message: errorMessage) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: AppLayout.large) {
+                FormFieldView(AppText.Account.firstName) {
+                    TextField(AppText.Account.firstName, text: $form.firstName)
+                        .textContentType(.givenName)
+                        .textInputAutocapitalization(.words)
+                }
+                FormFieldView(AppText.Account.lastName) {
+                    TextField(AppText.Account.lastName, text: $form.lastName)
+                        .textContentType(.familyName)
+                        .textInputAutocapitalization(.words)
+                }
+                FormFieldView(AppText.Account.phoneNumber) {
+                    TextField(AppText.Account.phoneNumber, text: $form.phoneNumber)
+                        .textContentType(.telephoneNumber)
+                        .keyboardType(.phonePad)
+                }
+                if let errorMessage { InlineErrorView(message: errorMessage) }
+            }
+            .disabled(saveTask != nil)
+            .frame(maxWidth: AppLayout.formMaxWidth)
+            .padding(AppLayout.large)
+            .frame(maxWidth: .infinity)
         }
-        .disabled(saveTask != nil)
         .appScreen()
         .navigationTitle(AppText.Profile.editAction)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(AppText.Actions.cancel) { dismiss() }
                     .disabled(saveTask != nil)
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button(AppText.Actions.save, action: submitProfileChanges)
-                    .disabled(saveTask != nil || viewModel.isLoading)
+                Button(action: submitProfileChanges) {
+                    ActionLoadingLabel(isLoading: saveTask != nil, title: AppText.Actions.save) {
+                        Text(AppText.Actions.save)
+                    }
+                }
+                .disabled(saveTask != nil || viewModel.isLoading)
             }
         }
         .interactiveDismissDisabled(saveTask != nil)

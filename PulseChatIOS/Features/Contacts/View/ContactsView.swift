@@ -17,7 +17,7 @@ struct ContactsView: View {
             if let page = viewModel.page {
                 if page.items.isEmpty {
                     Text(AppText.Contacts.emptyMessage)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color(.textSecondary))
                 } else {
                     ForEach(page.items) { contact in
                         NavigationLink {
@@ -30,28 +30,36 @@ struct ContactsView: View {
                             )
                             .id(contact.contactUserId)
                         } label: {
-                            Text(contact.alias ?? contact.username)
+                            PersonRowView(
+                                displayName: PersonNameFormatter.displayName(
+                                    username: contact.username,
+                                    firstName: contact.firstName,
+                                    lastName: contact.lastName,
+                                    alias: contact.alias
+                                ),
+                                username: contact.username,
+                                avatarURL: contact.avatarUrl
+                            )
                         }
+                        .personListRow()
                     }
                 }
             }
 
-            if viewModel.isLoading {
-                ProgressView()
+            if viewModel.page == nil && viewModel.loadError == nil {
+                SkeletonPersonListView()
             }
 
-            if let error = viewModel.loadError {
-                Section {
-                    InlineErrorView(message: error)
-                    Button(AppText.Actions.retry) {
-                        Task { await viewModel.loadFirstContactsPage() }
-                    }
-                    .disabled(viewModel.isLoading)
+            Section {
+                RetryActionView(error: viewModel.loadError, isDisabled: viewModel.isLoading) {
+                    await viewModel.loadFirstContactsPage()
                 }
             }
         }
+        .listStyle(.plain)
         .appScreen()
         .navigationTitle(AppText.Contacts.title)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink {
@@ -65,7 +73,9 @@ struct ContactsView: View {
                         AppText.Contacts.recommendationsTitle,
                         systemImage: ContactActionSymbols.addContact
                     )
+                    .labelStyle(.iconOnly)
                 }
+                .help(AppText.Contacts.recommendationsTitle)
             }
         }
         .task(id: reloadID) {

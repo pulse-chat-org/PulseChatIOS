@@ -6,7 +6,7 @@ struct InlineErrorView: View {
     var body: some View {
         Text(message)
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color(.textSecondary))
             .fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -73,65 +73,55 @@ struct LoginView: View {
     }
 
     var body: some View {
-        Form {
-            TextField(AppText.Account.username, text: $username)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .textContentType(.username)
-                .focused($focusedField, equals: .username)
-                .submitLabel(.next)
-                .onSubmit {
-                    didSubmitUsername = true
-
-                    guard isUsernameValid else {
-                        focusedField = .username
-                        return
+        ScrollView {
+            VStack(alignment: .leading, spacing: AppLayout.large) {
+                FormFieldView(AppText.Account.username) {
+                    TextField(AppText.Account.username, text: $username)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .textContentType(.username)
+                        .focused($focusedField, equals: .username)
+                        .submitLabel(.next)
+                        .onSubmit {
+                            didSubmitUsername = true
+                            guard isUsernameValid else {
+                                focusedField = .username
+                                return
+                            }
+                            focusedField = .password
+                        }
+                }
+                if didSubmitUsername && !isUsernameValid {
+                    InlineErrorView(message: AppText.Login.usernameRequired)
+                }
+                FormFieldView(AppText.Account.password) {
+                    SecureField(AppText.Account.password, text: $password)
+                        .textContentType(.password)
+                        .focused($focusedField, equals: .password)
+                        .submitLabel(.done).onSubmit { submitLoginForm() }
+                }
+                if didSubmitPassword && !isPasswordValid {
+                    InlineErrorView(message: AppText.Login.passwordRequired)
+                }
+                Button(action: submitLoginForm) {
+                    ActionLoadingLabel(isLoading: loginTask != nil, title: AppText.Login.submitAction) {
+                        Text(AppText.Login.submitAction)
                     }
-
-                    focusedField = .password
                 }
-            if didSubmitUsername && !isUsernameValid {
-                InlineErrorView(message: AppText.Login.usernameRequired)
-            }
-            
-            SecureField(AppText.Account.password, text: $password)
-                .textContentType(.password)
-                .focused($focusedField, equals: .password)
-                .submitLabel(.done)
-                .onSubmit {
-                    submitLoginForm()
+                .buttonStyle(PrimaryActionButtonStyle())
+                .disabled(!canSubmit)
+                if let message = viewModel.errorMessage {
+                    InlineErrorView(message: message)
                 }
-            if didSubmitPassword && !isPasswordValid {
-                InlineErrorView(message: AppText.Login.passwordRequired)
             }
-            
-            Button {
-                submitLoginForm()
-            } label: {
-                Text(AppText.Login.submitAction)
-                    .frame(maxWidth: .infinity)
-                    .foregroundStyle(
-                        canSubmit ? Color(.onPrimary) : Color.secondary
-                    )
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(!canSubmit)
-            
-            if viewModel.isSubmitting {
-                ProgressView()
-            }
-
-            if let errorMessage = viewModel.errorMessage {
-                InlineErrorView(message: errorMessage)
-            }
+            .frame(maxWidth: AppLayout.formMaxWidth)
+            .padding(AppLayout.large)
+            .frame(maxWidth: .infinity)
         }
         .disabled(viewModel.isSubmitting)
         .appScreen()
         .navigationTitle(AppText.Login.title)
-        .onDisappear {
-            loginTask?.cancel()
-        }
+        .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { loginTask?.cancel() }
     }
 }
 

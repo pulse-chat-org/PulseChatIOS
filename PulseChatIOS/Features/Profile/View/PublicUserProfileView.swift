@@ -5,6 +5,7 @@ struct PublicUserProfileView: View {
     @State private var viewModel: PublicUserProfileViewModel
     @State private var isShowingDeleteConfirmation = false
     @State private var deleteTask: Task<Void, Never>?
+    @State private var hasCompletedInitialLoad = false
     private let onContactDeleted: @MainActor () -> Void
 
     init(
@@ -20,52 +21,80 @@ struct PublicUserProfileView: View {
     }
 
     var body: some View {
-        Form {
+        List {
             if let profile = viewModel.profile {
                 Section {
-                    AvatarView(urlString: profile.avatarUrl)
-                        .frame(maxWidth: .infinity)
-                    LabeledContent(AppText.Account.username, value: profile.username)
-                    if let firstName = profile.firstName {
-                        LabeledContent(AppText.Account.firstName, value: firstName)
-                    }
-                    if let lastName = profile.lastName {
-                        LabeledContent(AppText.Account.lastName, value: lastName)
-                    }
+                    ProfileHeaderView(
+                        username: profile.username,
+                        firstName: profile.firstName,
+                        lastName: profile.lastName,
+                        avatarURL: profile.avatarUrl
+                    )
+                    .listRowSeparator(.hidden)
                 }
-                if viewModel.relationship?.contact != nil {
-                    Section {
+                Section(AppText.Profile.accountSection) {
+                    LabeledContent(AppText.Account.username, value: profile.username)
+                }
+                Section(AppText.Profile.personalSection) {
+                    LabeledContent(
+                        AppText.Account.firstName,
+                        value: profile.firstName ?? AppText.Profile.notProvided
+                    )
+                    LabeledContent(
+                        AppText.Account.lastName,
+                        value: profile.lastName ?? AppText.Profile.notProvided
+                    )
+                }
+                if let contact = viewModel.relationship?.contact {
+                    Section(AppText.PublicProfile.relationshipSection) {
+                        LabeledContent(
+                            AppText.PublicProfile.alias,
+                            value: contact.alias ?? AppText.Profile.notProvided
+                        )
                         Button(role: .destructive) {
                             isShowingDeleteConfirmation = true
                         } label: {
-                            Text(AppText.PublicProfile.removeContactAction)
+                            ActionLoadingLabel(
+                                isLoading: deleteTask != nil,
+                                title: AppText.PublicProfile.removeContactAction
+                            ) {
+                                Text(AppText.PublicProfile.removeContactAction)
+                            }
                         }
-                        .disabled(viewModel.isLoading || deleteTask != nil)
+                        .disabled(
+                            viewModel.isLoading || deleteTask != nil
+                                || viewModel.loadError != nil
+                                || viewModel.relationshipError != nil
+                        )
                     }
                 } else if viewModel.relationship != nil {
                     Section {
                         Text(AppText.PublicProfile.notInContacts)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color(.textSecondary))
                     }
                 }
+            } else if viewModel.loadError == nil {
+                ProfileSkeletonView(showsPrivateFields: false)
             }
-            if viewModel.isLoading || viewModel.isDeletingContact {
-                ProgressView()
+            if !hasCompletedInitialLoad && viewModel.isLoading && viewModel.relationship == nil {
+                SkeletonBlockView(
+                    width: LoadingLayout.titleWidth,
+                    height: LoadingLayout.titleHeight
+                )
             }
-            if let error = viewModel.loadError
-                ?? viewModel.relationshipError
-                ?? viewModel.deleteError {
-                Section {
-                    InlineErrorView(message: error)
-                    Button(AppText.Actions.retry) {
-                        Task { await viewModel.loadPublicProfile() }
-                    }
-                    .disabled(viewModel.isLoading || deleteTask != nil)
+            Section {
+                RetryActionView(
+                    error: viewModel.loadError ?? viewModel.relationshipError ?? viewModel.deleteError,
+                    isDisabled: viewModel.isLoading || deleteTask != nil
+                ) {
+                    await viewModel.loadPublicProfile()
                 }
             }
         }
+        .listStyle(.plain)
         .appScreen()
         .navigationTitle(AppText.PublicProfile.title)
+        .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
             AppText.PublicProfile.removeContactTitle,
             isPresented: $isShowingDeleteConfirmation,
@@ -78,7 +107,11 @@ struct PublicUserProfileView: View {
         } message: {
             Text(AppText.PublicProfile.removeContactMessage)
         }
-        .task { await viewModel.loadPublicProfile() }
+        .task {
+            await viewModel.loadPublicProfile()
+            guard !Task.isCancelled else { return }
+            hasCompletedInitialLoad = true
+        }
         .refreshable { await viewModel.loadPublicProfile() }
         .onDisappear { deleteTask?.cancel() }
     }

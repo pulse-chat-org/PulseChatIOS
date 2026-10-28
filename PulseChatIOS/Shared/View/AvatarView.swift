@@ -26,7 +26,7 @@ struct AvatarView: View {
                     } else if phase.error != nil {
                         placeholder
                     } else {
-                        ProgressView()
+                        Circle().fill(Color(.surfaceMuted))
                     }
                 }
             } else {

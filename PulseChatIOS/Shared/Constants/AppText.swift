@@ -1,4 +1,7 @@
 enum AppText {
+    enum Loading {
+        static let inProgress = "Loading"
+    }
     enum Brand {
         static let appName = "Pulse Chat"
     }
@@ -42,6 +45,9 @@ enum AppText {
         static let restoreFailed = "Unable to restore your session."
         static let signOut = "Log out on this device"
         static let signOutFailed = "Unable to log out. Please try again."
+        static let signOutTitle = "Log out?"
+        static let confirmSignOut = "Log out"
+        static let signOutMessage = "You will need to log in again on this device."
     }
     
     enum Profile {
@@ -60,6 +66,7 @@ enum AppText {
     }
     
     enum Actions {
+        static let notNow = "Not now"
         static let save = "Save"
         static let cancel = "Cancel"
         static let retry = "Try again"
@@ -87,5 +94,7 @@ enum AppText {
         static let removeContactMessage = "This removes the contact relationship, not their account."
         static let removeContactFailed = "Unable to confirm removal. Reload this profile before retrying."
         static let notInContacts = "This person is not in your contacts."
+        static let relationshipSection = "Contact"
+        static let alias = "Contact name"
     }
 }

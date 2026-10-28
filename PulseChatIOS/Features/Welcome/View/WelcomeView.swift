@@ -10,46 +10,34 @@ struct WelcomeView: View {
     @Environment(AppSession.self) private var session
 
     var body: some View {
-        VStack(spacing: WelcomeLayout.spacing) {
+        VStack(spacing: AppLayout.large) {
             Image(.pulseChatLogo)
                 .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(
-                    width: WelcomeLayout.logoSize,
-                    height: WelcomeLayout.logoSize
-                )
+                .resizable().scaledToFit()
+                .frame(width: AppLayout.logoSize, height: AppLayout.logoSize)
+                .foregroundStyle(Color(.brandPrimary))
                 .accessibilityHidden(true)
-
             Text(AppText.Brand.appName)
-                .font(.largeTitle)
-                .fontWeight(.bold)
+                .font(.largeTitle.weight(.bold))
                 .multilineTextAlignment(.center)
         }
-        .padding(WelcomeLayout.contentPadding)
+        .padding(AppLayout.large)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .foregroundStyle(.primary)
-        .background(Color(.appBackground))
+        .appScreen()
         .safeAreaInset(edge: .bottom, spacing: .zero) {
-            VStack(spacing: WelcomeLayout.spacing) {
-                NavigationLink {
-                    LoginView(session: session)
-                } label: {
+            VStack(spacing: AppLayout.medium) {
+                NavigationLink { LoginView(session: session) } label: {
                     Text(AppText.Welcome.loginAction)
-                        .foregroundStyle(Color(.onPrimary))
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .tint(Color(.brandPrimary))
-
-                NavigationLink(AppText.Welcome.registerAction) {
-                    RegisterView()
+                .buttonStyle(PrimaryActionButtonStyle())
+                NavigationLink { RegisterView() } label: {
+                    Text(AppText.Welcome.registerAction)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-                .tint(Color(.brandPrimary))
+                .buttonStyle(SecondaryActionButtonStyle())
             }
-            .padding(WelcomeLayout.contentPadding)
+            .frame(maxWidth: AppLayout.formMaxWidth)
+            .padding(AppLayout.large)
+            .frame(maxWidth: .infinity)
             .background(Color(.appBackground))
         }
     }

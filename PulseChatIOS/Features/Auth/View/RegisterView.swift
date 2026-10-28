@@ -25,56 +25,60 @@ struct RegisterView: View {
     }
 
     var body: some View {
-        Group {
-            if accountCreated {
-                VStack {
-                    Text(AppText.Register.successMessage)
-                    NavigationLink {
-                        LoginView(session: session)
-                    } label: {
+        ScrollView {
+            VStack(alignment: .leading, spacing: AppLayout.large) {
+                if accountCreated {
+                    Text(AppText.Register.successMessage).font(.body)
+                    NavigationLink { LoginView(session: session) } label: {
                         Text(AppText.Register.returnToLogin)
-                            .foregroundStyle(Color(.onPrimary))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .tint(Color(.brandPrimary))
-                }
-                .padding()
-            } else {
-                Form {
-                    TextField(AppText.Account.username, text: $form.username)
-                        .textContentType(.username)
-                    TextField(AppText.Account.email, text: $form.email)
-                        .keyboardType(.emailAddress)
-                        .textContentType(.emailAddress)
-                    SecureField(AppText.Account.password, text: $form.password)
-                        .textContentType(.newPassword)
-                    TextField(AppText.Account.firstName, text: $form.firstName)
-                        .textContentType(.givenName)
-                    TextField(AppText.Account.lastName, text: $form.lastName)
-                        .textContentType(.familyName)
+                    .buttonStyle(PrimaryActionButtonStyle())
+                } else {
+                    FormFieldView(AppText.Account.username) {
+                        TextField(AppText.Account.username, text: $form.username)
+                            .textContentType(.username)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    }
+                    FormFieldView(AppText.Account.email) {
+                        TextField(AppText.Account.email, text: $form.email)
+                            .keyboardType(.emailAddress).textContentType(.emailAddress)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    }
+                    FormFieldView(AppText.Account.password) {
+                        SecureField(AppText.Account.password, text: $form.password)
+                            .textContentType(.newPassword)
+                    }
+                    FormFieldView(AppText.Account.firstName) {
+                        TextField(AppText.Account.firstName, text: $form.firstName)
+                            .textContentType(.givenName).textInputAutocapitalization(.words)
+                    }
+                    FormFieldView(AppText.Account.lastName) {
+                        TextField(AppText.Account.lastName, text: $form.lastName)
+                            .textContentType(.familyName).textInputAutocapitalization(.words)
+                    }
                     if didSubmit && form.makeRegistrationRequest() == nil {
                         InlineErrorView(message: AppText.Register.requiredFields)
                     }
                     Button(action: submitRegistration) {
-                        Text(AppText.Register.submitAction)
-                            .frame(maxWidth: .infinity)
-                            .foregroundStyle(Color(.onPrimary))
+                        ActionLoadingLabel(isLoading: registrationTask != nil, title: AppText.Register.submitAction) {
+                            Text(AppText.Register.submitAction)
+                        }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    if viewModel.isRegistering { ProgressView() }
-                    if let error = viewModel.errorMessage {
-                        InlineErrorView(message: error)
+                    .buttonStyle(PrimaryActionButtonStyle())
+                    .disabled(registrationTask != nil)
+                    if let message = viewModel.errorMessage {
+                        InlineErrorView(message: message)
                     }
                 }
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .disabled(registrationTask != nil)
-                .appScreen()
             }
+            .disabled(registrationTask != nil)
+            .frame(maxWidth: AppLayout.formMaxWidth)
+            .padding(AppLayout.large)
+            .frame(maxWidth: .infinity)
         }
+        .appScreen()
         .navigationTitle(accountCreated ? AppText.Register.successTitle : AppText.Register.title)
+        .navigationBarTitleDisplayMode(.inline)
         .onDisappear {
             registrationTask?.cancel()
             form.password = ""

@@ -5,7 +5,7 @@ struct AppScreenModifier: ViewModifier {
         content
             .scrollContentBackground(.hidden)
             .background(Color(.appBackground))
-            .foregroundStyle(.primary)
+            .foregroundStyle(Color(.brandPrimary))
             .tint(Color(.brandPrimary))
     }
 }
