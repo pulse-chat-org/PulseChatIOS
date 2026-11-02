@@ -21,5 +21,18 @@ enum APIEndpoints {
         static func detail(contactID: String) -> String {
             "api/contacts/\(contactID)"
         }
+        static let search = "api/contacts/search"
+    }
+    
+    enum Conversations {
+        static func direct(contactID: String) -> String {
+            "api/conversations/direct/\(contactID)"
+        }
+
+        static func messages(conversationID: String) -> String {
+            "api/conversations/\(conversationID)/messages"
+        }
+        static let collection = "api/conversations"
+        static let search = "api/conversations/search"
     }
 }

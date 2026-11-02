@@ -83,6 +83,10 @@ enum AppText {
         static let addFailed =
             "Unable to confirm this contact. Refresh contacts before retrying."
         static let addAction = "Add"
+        static let searchPrompt = "Search contacts"
+        static let clearSearch = "Clear search"
+        static let searchEmptyMessage = "No matching contacts."
+        static let pageLoadFailed = "Unable to load this page. Try again or refresh contacts."
     }
     
     enum PublicProfile {
@@ -96,5 +100,23 @@ enum AppText {
         static let notInContacts = "This person is not in your contacts."
         static let relationshipSection = "Contact"
         static let alias = "Contact name"
+    }
+    
+    enum Chat {
+        static let title = "Chat"
+        static let openAction = "Message"
+        static let emptyHistory = "No messages yet."
+        static let loadFailed = "Unable to open this conversation. Please try again."
+        static let deletedMessage = "Message deleted"
+        static let unsupportedMessage = "Unsupported message"
+        static let olderLoadFailed = "Unable to load earlier messages. Try again."
+        static let latestAction = "Latest messages"
+    }
+    
+    enum Conversations {
+        static let title = "Conversations"
+        static let empty = "No conversations yet."
+        static let loadFailed = "Unable to load conversations. Try again."
+        static let pageLoadFailed = "Unable to load more conversations. Try again."
     }
 }

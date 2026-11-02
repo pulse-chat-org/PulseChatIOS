@@ -14,9 +14,14 @@ struct APIClient {
         method: HTTPMethod,
         idToken: String? = nil,
         contentType: String? = nil,
-        body: Data? = nil
+        body: Data? = nil,
+        queryItems: [URLQueryItem] = []
     ) -> URLRequest {
-        var request = URLRequest(url: baseURL.appending(path: path))
+        let endpointURL = baseURL.appending(path: path)
+        let requestURL = queryItems.isEmpty
+            ? endpointURL
+            : endpointURL.appending(queryItems: queryItems)
+        var request = URLRequest(url: requestURL)
         request.httpMethod = method.rawValue
         if let idToken {
             request.setValue(

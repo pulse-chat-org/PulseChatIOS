@@ -1,10 +1,25 @@
 import SwiftUI
 
-struct ProfileHeaderView: View {
+struct ProfileHeaderView<Actions: View>: View {
     let username: String
     let firstName: String?
     let lastName: String?
     let avatarURL: String?
+    private let actions: Actions
+
+    init(
+        username: String,
+        firstName: String?,
+        lastName: String?,
+        avatarURL: String?,
+        @ViewBuilder actions: () -> Actions = { EmptyView() }
+    ) {
+        self.username = username
+        self.firstName = firstName
+        self.lastName = lastName
+        self.avatarURL = avatarURL
+        self.actions = actions()
+    }
 
     private var displayName: String {
         PersonNameFormatter.displayName(
@@ -20,6 +35,7 @@ struct ProfileHeaderView: View {
             if displayName != username {
                 Text(username).font(.subheadline).foregroundStyle(Color(.textSecondary))
             }
+            actions
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, AppLayout.large)

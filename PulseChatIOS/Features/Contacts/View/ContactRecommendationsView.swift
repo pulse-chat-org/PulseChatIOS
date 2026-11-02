@@ -72,6 +72,7 @@ struct ContactRecommendationsView: View {
         }
         .listStyle(.plain)
         .appScreen()
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle(AppText.Contacts.recommendationsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.loadRecommendations() }

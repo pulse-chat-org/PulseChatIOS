@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct RegisterView: View {
-    @Environment(AppSession.self) private var session
     @State private var form = RegisterForm()
     @State private var viewModel = RegisterViewModel()
     @State private var registrationTask: Task<Void, Never>?
@@ -29,7 +28,7 @@ struct RegisterView: View {
             VStack(alignment: .leading, spacing: AppLayout.large) {
                 if accountCreated {
                     Text(AppText.Register.successMessage).font(.body)
-                    NavigationLink { LoginView(session: session) } label: {
+                    NavigationLink { LoginView() } label: {
                         Text(AppText.Register.returnToLogin)
                     }
                     .buttonStyle(PrimaryActionButtonStyle())

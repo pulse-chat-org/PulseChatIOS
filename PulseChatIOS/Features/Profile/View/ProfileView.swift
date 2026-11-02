@@ -38,6 +38,11 @@ struct ProfileView: View {
         }
     }
 
+    private var isAvatarActionLoading: Bool {
+        let isUploadingAvatar = viewModel.isUploadingAvatar
+        return isImportingAvatar || isUploadingAvatar
+    }
+
     var body: some View {
         List {
             if let user = viewModel.profile {
@@ -55,7 +60,7 @@ struct ProfileView: View {
                             preferredItemEncoding: .current
                         ) {
                             ActionLoadingLabel(
-                                isLoading: isImportingAvatar || viewModel.isUploadingAvatar,
+                                isLoading: isAvatarActionLoading,
                                 title: AppText.Profile.changeAvatar
                             ) {
                                 Text(AppText.Profile.changeAvatar)

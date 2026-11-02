@@ -9,22 +9,15 @@ import SwiftUI
 import Foundation
 
 struct LoginView: View {
+    @Environment(AppSession.self) private var session
     @State private var username = ""
     @State private var password = ""
     @FocusState private var focusedField: LoginField?
     @State private var didSubmitUsername = false
     @State private var didSubmitPassword = false
-    @State private var viewModel: LoginViewModel
+    @State private var viewModel = LoginViewModel()
     @State private var loginTask: Task<Void, Never>?
-    private let session: AppSession
-    
-    init(session: AppSession) {
-        self.session = session
-        _viewModel = State(
-            initialValue: LoginViewModel(tokenStore: session.tokenStore)
-        )
-    }
-    
+
     private var isUsernameValid: Bool {
         return !username
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -58,7 +51,8 @@ struct LoginView: View {
             defer { loginTask = nil }
             await viewModel.login(
                 username: submittedUsername,
-                password: submittedPassword
+                password: submittedPassword,
+                tokenStore: session.tokenStore
             )
             guard !Task.isCancelled, let user = viewModel.user else {
                 return
@@ -127,6 +121,7 @@ struct LoginView: View {
 
 #Preview {
     NavigationStack {
-        LoginView(session: AppSession())
+        LoginView()
     }
+    .environment(AppSession())
 }

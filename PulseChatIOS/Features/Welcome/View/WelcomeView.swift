@@ -7,8 +7,6 @@
 import SwiftUI
 
 struct WelcomeView: View {
-    @Environment(AppSession.self) private var session
-
     var body: some View {
         VStack(spacing: AppLayout.large) {
             Image(.pulseChatLogo)
@@ -26,7 +24,7 @@ struct WelcomeView: View {
         .appScreen()
         .safeAreaInset(edge: .bottom, spacing: .zero) {
             VStack(spacing: AppLayout.medium) {
-                NavigationLink { LoginView(session: session) } label: {
+                NavigationLink { LoginView() } label: {
                     Text(AppText.Welcome.loginAction)
                 }
                 .buttonStyle(PrimaryActionButtonStyle())

@@ -2,7 +2,9 @@ import SwiftUI
 
 struct PublicUserProfileView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppSession.self) private var session
     @State private var viewModel: PublicUserProfileViewModel
+    @State private var chatContactID: String?
     @State private var isShowingDeleteConfirmation = false
     @State private var deleteTask: Task<Void, Never>?
     @State private var hasCompletedInitialLoad = false
@@ -20,6 +22,11 @@ struct PublicUserProfileView: View {
         ))
     }
 
+    private var isContactActionDisabled: Bool {
+        viewModel.isLoading || deleteTask != nil
+            || viewModel.loadError != nil || viewModel.relationshipError != nil
+    }
+
     var body: some View {
         List {
             if let profile = viewModel.profile {
@@ -29,7 +36,20 @@ struct PublicUserProfileView: View {
                         firstName: profile.firstName,
                         lastName: profile.lastName,
                         avatarURL: profile.avatarUrl
-                    )
+                    ) {
+                        if let contact = viewModel.relationship?.contact {
+                            Button {
+                                chatContactID = contact.id
+                            } label: {
+                                Label(AppText.Chat.openAction, systemImage: ChatActionSymbols.openConversation)
+                                    .labelStyle(.iconOnly)
+                                    .frame(minWidth: AppLayout.tapTarget, minHeight: AppLayout.tapTarget)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(isContactActionDisabled)
+                        }
+                    }
                     .listRowSeparator(.hidden)
                 }
                 Section(AppText.Profile.accountSection) {
@@ -61,11 +81,7 @@ struct PublicUserProfileView: View {
                                 Text(AppText.PublicProfile.removeContactAction)
                             }
                         }
-                        .disabled(
-                            viewModel.isLoading || deleteTask != nil
-                                || viewModel.loadError != nil
-                                || viewModel.relationshipError != nil
-                        )
+                        .disabled(isContactActionDisabled)
                     }
                 } else if viewModel.relationship != nil {
                     Section {
@@ -93,8 +109,16 @@ struct PublicUserProfileView: View {
         }
         .listStyle(.plain)
         .appScreen()
+        .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle(AppText.PublicProfile.title)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $chatContactID) { contactID in
+            DirectConversationView(
+                contactID: contactID,
+                requestExecutor: session.authenticatedRequestExecutor
+            )
+            .id(contactID)
+        }
         .confirmationDialog(
             AppText.PublicProfile.removeContactTitle,
             isPresented: $isShowingDeleteConfirmation,

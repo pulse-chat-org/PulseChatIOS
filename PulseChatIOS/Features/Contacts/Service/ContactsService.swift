@@ -10,19 +10,64 @@ struct ContactsService {
         self.client = client ?? APIClient()
         self.baseURL = baseURL ?? AppConfiguration.apiBaseURL
     }
-
-    func fetchFirstContactsPage(
-        idToken: String
+   
+    func fetchContactsPage(
+        cursor: String?,
+        idToken: String,
+        newer: Bool = false,
+        pageSize: Int = PaginationConstants.pageSize
     ) async throws -> CursorPageResponseDTO<ContactResponseDTO> {
+        var queryItems = [
+            URLQueryItem(
+                name: HTTPQueryKey.size,
+                value: String(pageSize)
+            ),
+            URLQueryItem(name: HTTPQueryKey.newer, value: String(newer))
+        ]
+        if let cursor {
+            queryItems.append(URLQueryItem(name: HTTPQueryKey.cursor, value: cursor))
+        }
         let request = client.makeRequest(
             baseURL: baseURL,
             path: APIEndpoints.Contacts.collection,
             method: .get,
-            idToken: idToken
+            idToken: idToken,
+            queryItems: queryItems
         )
-        return try await client.sendJSON(request, as: CursorPageResponseDTO<ContactResponseDTO>.self)
-
+        return try await client.sendJSON(
+            request,
+            as: CursorPageResponseDTO<ContactResponseDTO>.self
+        )
     }
+
+
+    func searchContacts(
+        query: String,
+        page: Int,
+        idToken: String,
+        pageSize: Int = PaginationConstants.pageSize
+    ) async throws -> SearchPageResponseDTO<ContactResponseDTO> {
+        let queryItems = [
+            URLQueryItem(name: HTTPQueryKey.query, value: query),
+            URLQueryItem(name: HTTPQueryKey.page, value: String(page)),
+            URLQueryItem(
+                name: HTTPQueryKey.size,
+                value: String(pageSize)
+            )
+        ]
+        let request = client.makeRequest(
+            baseURL: baseURL,
+            path: APIEndpoints.Contacts.search,
+            method: .get,
+            idToken: idToken,
+            queryItems: queryItems
+        )
+        return try await client.sendJSON(
+            request,
+            as: SearchPageResponseDTO<ContactResponseDTO>.self
+        )
+    }
+
     
     func fetchContactRecommendations(
         idToken: String

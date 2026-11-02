@@ -1,4 +1,4 @@
-nonisolated struct ContactResponseDTO: Decodable, Identifiable {
+nonisolated struct ContactResponseDTO: Decodable, Identifiable, Equatable {
     let id: String
     let contactUserId: String
     let username: String

@@ -7,15 +7,13 @@ final class LoginViewModel {
     private(set) var isSubmitting = false
     private(set) var errorMessage: String?
     private let service: AuthService
-    private let tokenStore: TokenStore
     private(set) var user: AuthUserDTO?
     
-    init(service: AuthService? = nil, tokenStore: TokenStore) {
+    init(service: AuthService? = nil) {
         self.service = service ?? AuthService()
-        self.tokenStore = tokenStore
     }
 
-    func login(username: String, password: String) async {
+    func login(username: String, password: String, tokenStore: TokenStore) async {
         guard !isSubmitting else { return }
         isSubmitting = true
         errorMessage = nil
