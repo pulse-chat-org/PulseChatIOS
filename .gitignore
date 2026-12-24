@@ -1,0 +1,48 @@
+# macOS
+.DS_Store
+
+# Xcode user state and build output
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+DerivedData/
+build/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# CocoaPods
+Pods/
+
+# Fastlane output
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+
+# Environment
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Local and staging credentials
+/local/
+/staging/
+**/service-account*.json
+**/play-publisher*.json
+**/*accessKeys*.csv
+*.p8
+
+# Signing credentials
+*.p12
+*.pem
+*.cer
+*.mobileprovision
+*.jks
+*.keystore
+
+# Firebase client configuration
+**/GoogleService-Info.plist
