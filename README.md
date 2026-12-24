@@ -34,7 +34,7 @@ Native iOS client for Pulse Chat, written in Swift and SwiftUI. It is a native r
 | [PulseChatApp](https://github.com/pulse-chat-org/PulseChatApp) | The React Native app that this client re-implements |
 | [pulse-chat-backend](https://github.com/pulse-chat-org/pulse-chat-backend) | The Spring Boot backend API used by both clients |
 
-All three repositories are private to the `pulse-chat-org` organization.
+All three repositories belong to the `pulse-chat-org` GitHub organization.
 
 ## Project Structure
 
