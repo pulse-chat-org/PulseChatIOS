@@ -41,8 +41,9 @@ All three repositories are private to the `pulse-chat-org` organization.
 ```text
 PulseChatIOS/
 ├── Config/                    Build settings and Info.plist for each environment
-│   ├── Local.xcconfig         Local environment settings
-│   ├── Staging.xcconfig       Staging environment settings
+│   ├── Local.xcconfig         Local environment settings (includes Local.override.xcconfig)
+│   ├── Staging.xcconfig       Staging environment settings (includes Staging.override.xcconfig)
+│   ├── *.override.xcconfig.example  Templates for the git-ignored API_BASE_URL overrides
 │   ├── LocalInfo.plist        Info.plist for Local (adds local-network access)
 │   └── AppInfo.plist          Info.plist for Staging
 ├── PulseChatIOS/              App sources (file-system-synchronized group)
@@ -189,13 +190,20 @@ The project has one app target. Each environment has its own scheme, xcconfig an
 
 Because the bundle identifiers differ, both apps can be installed side by side, each with its own Keychain session.
 
-**Pointing at a backend.** Set `API_BASE_URL` in the environment's xcconfig. In xcconfig files `//` starts a comment, so write the scheme separator as `/$()/`:
+**Pointing at a backend.** The tracked xcconfig files leave `API_BASE_URL` empty and optionally include a git-ignored override, so backend addresses never enter Git. Create the override for each environment you run (Mac, repo root):
+
+```sh
+cp Config/Local.override.xcconfig.example Config/Local.override.xcconfig
+cp Config/Staging.override.xcconfig.example Config/Staging.override.xcconfig
+```
+
+Then set `API_BASE_URL` in each override. In xcconfig files `//` starts a comment, so write the scheme separator as `/$()/`:
 
 ```text
 API_BASE_URL = http:/$()/<your-mac-lan-ip>:<backend-port>
 ```
 
-Use the server root without a trailing `/api`; the app appends paths such as `api/auth/login` itself.
+Use the server root without a trailing `/api`; the app appends paths such as `api/auth/login` itself. If an override is missing, `API_BASE_URL` stays empty and the app stops at launch with a configuration error.
 
 **Common run steps (both environments):**
 
@@ -207,7 +215,7 @@ Use the server root without a trailing `/api`; the app appends paths such as `ap
 ### Run locally
 
 1. Start the backend on your Mac and check that it is reachable at the address you are about to configure.
-2. In [`Config/Local.xcconfig`](Config/Local.xcconfig), set `API_BASE_URL` to your Mac's LAN IP and the backend's port. The committed value is a LAN address from the original development machine, so replace it.
+2. In `Config/Local.override.xcconfig` (created from [`Local.override.xcconfig.example`](Config/Local.override.xcconfig.example)), set `API_BASE_URL` to your Mac's LAN IP and the backend's port.
    - **Simulator**: it shares the Mac's network, so the Mac's LAN IP works, and so does `localhost`.
    - **Device**: the phone must be on the same network as the Mac; there, `localhost` means the phone itself. The first time the app connects, iOS asks for Local Network access; allow it.
 3. Follow the common run steps with the `PulseChatIOS-Local` scheme.
@@ -224,7 +232,7 @@ xcodebuild -project PulseChatIOS.xcodeproj \
 
 ### Run against staging
 
-1. You do not need a local backend; [`Config/Staging.xcconfig`](Config/Staging.xcconfig) already points at the staging backend over HTTPS.
+1. You do not need a local backend. In `Config/Staging.override.xcconfig` (created from [`Staging.override.xcconfig.example`](Config/Staging.override.xcconfig.example)), set `API_BASE_URL` to the staging backend's HTTPS URL; ask the project owner for it.
 2. Follow the common run steps with the `PulseChatIOS-Staging` scheme, on a Simulator or a device. The app uses the staging backend's accounts and data, so register in the app or log in with an existing staging account.
 3. **Archive for TestFlight** (staging only, because only Staging builds are distributed): with `PulseChatIOS-Staging` selected and a device or Any iOS Device (arm64) as the destination, choose Product > Archive; the scheme archives with `Release-Staging`. The full flow is in [`FIRST_TESTFLIGHT.md`](docs/guidelines/FIRST_TESTFLIGHT.md), which is written in Vietnamese.
    - The target's build settings contain a numeric `INSTALL_GROUP` override that only fits one machine. It is a workaround for an archive error described in that document. Check or remove it before archiving on a different Mac.

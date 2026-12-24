@@ -27,6 +27,7 @@ fastlane/test_output/
 .env.*
 **/.env
 **/.env.*
+/Config/*.override.xcconfig
 
 # Local and staging credentials
 /local/

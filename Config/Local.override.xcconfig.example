@@ -1,0 +1,2 @@
+// Copy to Local.override.xcconfig (git-ignored). xcconfig treats // as a comment, so write the scheme separator as /$()/, e.g. http:/$()/<mac-lan-ip>:<port>
+API_BASE_URL =

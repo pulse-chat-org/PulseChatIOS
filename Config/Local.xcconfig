@@ -2,4 +2,5 @@ APP_ENVIRONMENT = local
 APP_DISPLAY_NAME = Pulse Chat iOS Local
 APP_BUNDLE_IDENTIFIER = com.pulsechat.ios.local
 INFOPLIST_FILE = Config/LocalInfo.plist
-API_BASE_URL = http:/$()/192.168.0.100:8080
+API_BASE_URL =
+#include? "Local.override.xcconfig"
