@@ -9,6 +9,18 @@ xcuserdata/
 DerivedData/
 build/
 
+# Build logs and archives
+*.log
+logs/
+*.xcresult
+*.xcarchive
+*.dSYM/
+*.dSYM.zip
+*.ipa
+
+# Local-only notes
+/docs/
+
 # Swift Package Manager
 .build/
 .swiftpm/

@@ -1,2 +1,5 @@
 // Copy to Local.override.xcconfig (git-ignored). xcconfig treats // as a comment, so write the scheme separator as /$()/, e.g. http:/$()/<mac-lan-ip>:<port>
 API_BASE_URL =
+
+// Only if Archive fails with "illegal group name" (account's primary group is a directory/domain group): uncomment and use the number printed by `id -g`.
+// INSTALL_GROUP =

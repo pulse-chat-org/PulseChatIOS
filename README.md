@@ -66,8 +66,7 @@ PulseChatIOS/
 │   │   ├── Style/             Button styles and view modifiers
 │   │   └── View/              Reusable views (avatar, person row, errors, skeletons, retry)
 │   └── Assets.xcassets/       App icon, logo, Light/Dark color sets
-├── PulseChatIOS.xcodeproj/    One app target and two shared schemes
-└── docs/guidelines/           Release and TestFlight notes (in Vietnamese)
+└── PulseChatIOS.xcodeproj/    One app target and two shared schemes
 ```
 
 Each feature folder is split into layers. Features only have the layers they need; `Welcome/`, for example, has only `View/`.
@@ -186,7 +185,7 @@ The project has one app target. Each environment has its own scheme, xcconfig an
 | `APP_DISPLAY_NAME` | Pulse Chat iOS Local | Pulse Chat iOS Staging |
 | `APP_BUNDLE_IDENTIFIER` | `.local` variant | `.staging` variant |
 | Local-network access | Yes: `NSAllowsLocalNetworking` and a Local Network usage description | No: default App Transport Security, so the URL must be HTTPS |
-| Distribution | Local builds only | TestFlight, see [docs/guidelines](docs/guidelines/README.md) |
+| Distribution | Local builds only | TestFlight |
 
 Because the bundle identifiers differ, both apps can be installed side by side, each with its own Keychain session.
 
@@ -234,8 +233,8 @@ xcodebuild -project PulseChatIOS.xcodeproj \
 
 1. You do not need a local backend. In `Config/Staging.override.xcconfig` (created from [`Staging.override.xcconfig.example`](Config/Staging.override.xcconfig.example)), set `API_BASE_URL` to the staging backend's HTTPS URL; ask the project owner for it.
 2. Follow the common run steps with the `PulseChatIOS-Staging` scheme, on a Simulator or a device. The app uses the staging backend's accounts and data, so register in the app or log in with an existing staging account.
-3. **Archive for TestFlight** (staging only, because only Staging builds are distributed): with `PulseChatIOS-Staging` selected and a device or Any iOS Device (arm64) as the destination, choose Product > Archive; the scheme archives with `Release-Staging`. The full flow is in [`FIRST_TESTFLIGHT.md`](docs/guidelines/FIRST_TESTFLIGHT.md), which is written in Vietnamese.
-   - The target's build settings contain a numeric `INSTALL_GROUP` override that only fits one machine. It is a workaround for an archive error described in that document. Check or remove it before archiving on a different Mac.
+3. **Archive for TestFlight** (staging only, because only Staging builds are distributed): with `PulseChatIOS-Staging` selected and a device or Any iOS Device (arm64) as the destination, choose Product > Archive; the scheme archives with `Release-Staging`, then upload it from the Organizer.
+   - If Archive fails with `illegal group name` (your macOS account's primary group is a directory/domain group), set `INSTALL_GROUP` to the number printed by `id -g` in your git-ignored override xcconfig, as shown in the `.example` files. It is machine-specific, so it is never committed.
 
 Command-line build (build only; run the app from Xcode):
 
@@ -247,7 +246,7 @@ xcodebuild -project PulseChatIOS.xcodeproj \
 
 ## Testing
 
-There are no test targets yet. The project has a single app target, and the Test action in both shared schemes lists no test bundles. So far, testing has been manual: [`FIRST_TESTFLIGHT.md`](docs/guidelines/FIRST_TESTFLIGHT.md) records a manual check on staging of the first release's scope.
+There are no test targets yet. The project has a single app target, and the Test action in both shared schemes lists no test bundles. So far, testing has been manual against the staging backend.
 
 ## Demo
 
